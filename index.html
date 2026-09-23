@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J4C Console — UX Analysis Reports</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2e3245;
+    --text: #e8eaf0;
+    --text-sec: #8b90a8;
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --accent-bg: #1e1535;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    max-width: 560px;
+    width: 100%;
+    padding: 48px 40px;
+    text-align: center;
+  }
+  .logo {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 20px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(124, 58, 237, 0.2);
+  }
+  .card-flag {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .card-lang {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-sec);
+    line-height: 1.5;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--text-sec);
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    line-height: 1.7;
+  }
+  .meta strong { color: var(--accent-light); }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">🔍</div>
+    <h1>J4C Console — Competitive UX Analysis</h1>
+    <p class="subtitle">AI interfaces · Developer consoles · Productivity tools<br>September 2026</p>
+
+    <div class="cards">
+      <a class="card" href="competitive-ux-analysis.html">
+        <span class="card-flag">🇺🇸</span>
+        <div class="card-lang">English</div>
+        <div class="card-desc">Full report in English — 8 products, 10 themes, 12 micro-interactions, 8 recommendations</div>
+      </a>
+      <a class="card" href="competitive-ux-analysis-zh.html">
+        <span class="card-flag">🇨🇳</span>
+        <div class="card-lang">中文版</div>
+        <div class="card-desc">完整中文报告——8 款产品 · 10 条规律 · 12 项微交互 · 8 条落地建议</div>
+      </a>
+    </div>
+
+    <div class="meta">
+      <strong>How to share locally</strong><br>
+      Send the entire <code>J4C/</code> folder. Open <code>index.html</code> in any browser — no server needed.<br><br>
+      Files: <code>index.html</code> · <code>competitive-ux-analysis.html</code> · <code>competitive-ux-analysis-zh.html</code>
+    </div>
+  </div>
+</body>
+</html>

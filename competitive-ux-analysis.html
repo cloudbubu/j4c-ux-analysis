@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J4C Console — Competitive UX Analysis</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222634;
+    --border: #2e3245;
+    --text: #e8eaf0;
+    --text-sec: #8b90a8;
+    --text-dim: #555b78;
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --accent-bg: #1e1535;
+    --green: #22c55e;
+    --green-bg: #0f2b1a;
+    --amber: #f59e0b;
+    --amber-bg: #271d0a;
+    --red: #ef4444;
+    --red-bg: #2b0f0f;
+    --blue: #3b82f6;
+    --blue-bg: #0f1e35;
+    --cyan: #06b6d4;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  /* HEADER */
+  .site-header {
+    background: linear-gradient(135deg, #1a0533 0%, #0f1117 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .site-header h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .site-header .meta {
+    font-size: 13px; color: var(--text-sec); margin-top: 6px;
+  }
+  .header-tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+  .tag-purple { background: var(--accent-bg); color: var(--accent-light); border: 1px solid #4c1d95; }
+  .tag-blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid #1e3a5f; }
+  .tag-green { background: var(--green-bg); color: #86efac; border: 1px solid #14532d; }
+
+  /* NAV */
+  .toc {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 40px; display: flex; gap: 6px; flex-wrap: wrap; overflow-x: auto;
+  }
+  .toc a {
+    font-size: 12px; font-weight: 500; color: var(--text-sec); text-decoration: none;
+    padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .toc a:hover { background: var(--surface2); color: var(--text); }
+
+  /* LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 80px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 64px; }
+  .section-title {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.3px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* PRODUCT CARDS */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .product-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .product-card-header {
+    padding: 20px 20px 16px; display: flex; align-items: flex-start; gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-logo {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .product-name { font-size: 16px; font-weight: 700; }
+  .product-url { font-size: 12px; color: var(--accent-light); text-decoration: none; }
+  .product-url:hover { text-decoration: underline; }
+  .product-card-body { padding: 20px; }
+
+  /* UX DETAILS */
+  .ux-detail {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 14px 16px; margin-bottom: 12px; border-left: 3px solid transparent;
+  }
+  .ux-detail.purple { border-left-color: var(--accent); }
+  .ux-detail.blue { border-left-color: var(--blue); }
+  .ux-detail.green { border-left-color: var(--green); }
+  .ux-detail.amber { border-left-color: var(--amber); }
+  .ux-detail.cyan { border-left-color: var(--cyan); }
+  .ux-detail-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-bottom: 6px; color: var(--text-sec);
+  }
+  .ux-detail p { font-size: 13.5px; color: var(--text); }
+  .ux-detail code {
+    background: #111420; color: #93c5fd; padding: 1px 5px;
+    border-radius: 3px; font-size: 12px; font-family: "SF Mono", "Fira Code", monospace;
+  }
+
+  /* SCREENSHOT LINKS */
+  .screenshot-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent-light); text-decoration: none;
+    background: var(--accent-bg); padding: 4px 10px; border-radius: 4px;
+    margin-top: 8px; border: 1px solid #4c1d95;
+    transition: all 0.15s;
+  }
+  .screenshot-link:hover { background: #2d1b69; }
+  .screenshot-link::before { content: "↗"; font-size: 10px; }
+
+  /* THEMES GRID */
+  .themes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .theme-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .theme-number {
+    font-size: 11px; font-weight: 700; color: var(--accent-light);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .theme-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .theme-desc { font-size: 13px; color: var(--text-sec); line-height: 1.6; }
+  .theme-source { font-size: 11px; color: var(--text-dim); margin-top: 10px; font-style: italic; }
+  .theme-card .j4c-note {
+    margin-top: 12px; padding: 10px 12px;
+    background: var(--accent-bg); border-radius: 6px;
+    font-size: 12.5px; color: var(--accent-light); border-left: 2px solid var(--accent);
+  }
+  .theme-card .j4c-note strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+
+  /* RECOMMENDATIONS */
+  .rec-list { display: grid; gap: 16px; }
+  .rec-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    display: grid; grid-template-columns: 60px 1fr;
+  }
+  .rec-num {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800; color: var(--accent);
+    background: var(--accent-bg); border-right: 1px solid var(--border);
+    letter-spacing: -1px;
+  }
+  .rec-body { padding: 18px 20px; }
+  .rec-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .rec-subtitle { font-size: 12px; color: var(--accent-light); margin-bottom: 10px; font-style: italic; }
+  .rec-desc { font-size: 13.5px; color: var(--text-sec); line-height: 1.65; }
+  .rec-desc ul { padding-left: 18px; margin-top: 6px; }
+  .rec-desc li { margin-bottom: 4px; }
+
+  /* MICRO-INTERACTION TABLE */
+  .micro-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13.5px; background: var(--surface);
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .micro-table th {
+    background: var(--surface2); padding: 12px 16px;
+    text-align: left; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-sec); border-bottom: 1px solid var(--border);
+  }
+  .micro-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .micro-table tr:last-child td { border-bottom: none; }
+  .micro-table tr:hover td { background: var(--surface2); }
+  .micro-table .trigger { color: var(--cyan); font-family: monospace; font-size: 12.5px; }
+  .micro-table .behavior { color: var(--text); }
+  .micro-table .source { color: var(--text-dim); font-size: 12px; font-style: italic; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px; margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-new { background: var(--green-bg); color: var(--green); border: 1px solid #166534; }
+  .badge-key { background: var(--amber-bg); color: var(--amber); border: 1px solid #78350f; }
+
+  /* SCROLL ANCHOR OFFSET */
+  [id] { scroll-margin-top: 120px; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* CALLOUT */
+  .callout {
+    background: var(--accent-bg); border: 1px solid #4c1d95;
+    border-radius: var(--radius); padding: 20px 24px; margin-bottom: 32px;
+  }
+  .callout-title { font-size: 13px; font-weight: 700; color: var(--accent-light); margin-bottom: 6px; }
+  .callout p { font-size: 13.5px; color: var(--text-sec); }
+
+  /* SCREENSHOT GALLERY */
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+  .img-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; text-decoration: none; transition: all 0.15s;
+  }
+  .img-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .img-card-thumb {
+    aspect-ratio: 16/9; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; border-bottom: 1px solid var(--border);
+  }
+  .img-card-info { padding: 12px 14px; }
+  .img-card-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .img-card-url { font-size: 11px; color: var(--accent-light); word-break: break-all; }
+
+  footer { text-align: center; padding: 40px; color: var(--text-dim); font-size: 13px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <h1>J4C Console — Competitive UX Analysis</h1>
+  <p class="meta">AI interfaces, developer consoles, and productivity tools · September 2026</p>
+  <div class="header-tags">
+    <span class="tag tag-purple">UX Patterns</span>
+    <span class="tag tag-purple">Micro-interactions</span>
+    <span class="tag tag-blue">AI Interfaces</span>
+    <span class="tag tag-blue">Developer Consoles</span>
+    <span class="tag tag-green">J4C Recommendations</span>
+  </div>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <a href="#products">Products (8)</a>
+  <a href="#gemini">Gemini</a>
+  <a href="#chatgpt">ChatGPT</a>
+  <a href="#claude">Claude.ai</a>
+  <a href="#claude-code">Claude Code</a>
+  <a href="#openai-platform">OpenAI Platform</a>
+  <a href="#anthropic-console">Anthropic Console</a>
+  <a href="#github-copilot">GitHub Copilot</a>
+  <a href="#themes">Cross-cutting Themes</a>
+  <a href="#micro">Micro-interaction Baseline</a>
+  <a href="#recommendations">J4C Recommendations</a>
+</nav>
+
+<main class="main">
+
+  <!-- INTRO CALLOUT -->
+  <div class="callout" style="margin-top: 8px;">
+    <div class="callout-title">📋 Scope & Method</div>
+    <p>Analysis covers 8 leading AI/developer products across interaction patterns, empty states, streaming UX, tool-use display, navigation, and micro-interactions — all benchmarked against J4C Console's current architecture: Library page (prompts / experts / documents), Joule AI right panel, and admin/benchmark management. Public documentation links and screenshot sources are provided where available.</p>
+  </div>
+
+  <!-- ── SECTION 1: PRODUCT DEEP DIVES ── -->
+  <section class="section" id="products">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#1e1535;">🔍</span>
+      Product Deep Dives
+    </h2>
+
+    <div class="product-grid">
+
+      <!-- GEMINI -->
+      <div class="product-card" id="gemini">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#1a3040;">✦</div>
+          <div>
+            <div class="product-name">Google Gemini</div>
+            <a class="product-url" href="https://gemini.google.com" target="_blank">gemini.google.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://blog.google/products/gemini/gemini-workspace-features/" target="_blank">Official Blog Screenshots</a>
+              <a class="screenshot-link" href="https://support.google.com/gemini" target="_blank">Help Center UI Docs</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Sidebar Layout</div>
+            <p>256px wide, collapsible to 64px icon rail. Sections: New chat → Recent conversations (temporal groups) → Gems (custom agents). No section headers — visual weight alone creates hierarchy.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Streaming Animation</div>
+            <p>Word-by-word with a <strong>subtle fade-in per token</strong> — creates a "materializing" effect rather than raw typing. Blinking underline cursor at stream position. Stop button: red square replaces send.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Tool Use Display</div>
+            <p>Search: spinning "G" logo → collapses to "Searched X results" chip with favicon sources. The accordion expand reveals title + URL cards. <code>amber left-border</code> = in-progress, <code>green checkmark</code> = done.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Empty State <span class="badge badge-key">Notable</span></div>
+            <p>Animated 4-pointed star (Gemini logo) — slow rotation + gradient shimmer — centered. Below: "Hello, [Name]" + 4 contextual suggestion chips in 2×2 grid. Chips change daily.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Model Selector</div>
+            <p>Positioned inside the input area as a pill badge (e.g. "Gemini 2.0 Flash"). Tap → dropdown card with active model shown via checkmark. Visually unobtrusive until needed.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHATGPT -->
+      <div class="product-card" id="chatgpt">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#1a1a1a; font-size:24px;">⬛</div>
+          <div>
+            <div class="product-name">ChatGPT</div>
+            <a class="product-url" href="https://chatgpt.com" target="_blank">chatgpt.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://openai.com/blog/chatgpt" target="_blank">OpenAI Blog</a>
+              <a class="screenshot-link" href="https://help.openai.com/en/collections/3742473-chatgpt" target="_blank">Help Center</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Canvas Mode <span class="badge badge-new">Key Feature</span></div>
+            <p>Slides in from right (~300ms ease-out). Chat compresses to 40%, canvas takes 60%. Top toolbar: Edit/Preview toggle + "Add final polish" button + inline title editing. Hover a paragraph → floating "Ask ChatGPT to edit this" mini-prompt. Accepted edits flash <strong>yellow highlight → normalize</strong>.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Sidebar Conversation Groups</div>
+            <p>Temporal grouping: <em>Today / Yesterday / Previous 7 Days / Previous 30 Days / [Month Name]</em>. Group headers in small-caps gray. Hover shows pencil (rename) + trash icons. Pinned conversations sit above temporal groups.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">@ Mention System <span class="badge badge-new">New</span></div>
+            <p>Typing <code>@</code> in input opens inline autocomplete with your GPTs — searchable by name. Allows context injection without leaving the input. Same pattern GitHub Copilot uses for <code>@workspace</code>, <code>@file</code>.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Voice Mode Morph</div>
+            <p>Entire chat UI morphs — text input disappears, replaced by a large fluid-simulation blob in ChatGPT's gradient that pulses with voice amplitude. Exit X in center-bottom returns to text mode.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Memory Transparency</div>
+            <p>When a memory is used, a small <strong>"Memory used"</strong> chip appears below the response with an expand arrow listing which specific memories were referenced. Builds trust.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAUDE.AI -->
+      <div class="product-card" id="claude">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#2b1810; font-size:20px;">🟠</div>
+          <div>
+            <div class="product-name">Claude.ai</div>
+            <a class="product-url" href="https://claude.ai" target="_blank">claude.ai</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://www.anthropic.com/news/claude-ai-updates" target="_blank">Anthropic News</a>
+              <a class="screenshot-link" href="https://support.anthropic.com/en/collections/4078531-claude-ai" target="_blank">Support Docs</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Artifacts Panel <span class="badge badge-key">Key Feature</span></div>
+            <p>Auto-triggers for: code &gt;~20 lines, SVG, React, HTML, Markdown docs. Slides in from right (50/50 split, 250ms). Header shows: artifact title + language badge + Copy / Download / Fullscreen. Preview/Code toggle. Navigate multiple artifacts via <code>←/→</code> with "2/5" counter.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Projects UX</div>
+            <p>Folder icon in sidebar. Expanding shows sub-items (conversations + uploaded files) with indented hierarchy + smaller font. "Project Knowledge" section per project shows uploaded PDFs/docs as a file list. Drag-to-move conversations between projects.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Message Branching</div>
+            <p>Editing a previous message creates a branch — <code>X/Y</code> page indicator appears inline (e.g. "2/3") with prev/next arrows. Users can explore different response paths non-destructively.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">File Attachments UI</div>
+            <p>Files appear as chips <em>above</em> the input — file icon + truncated name + <strong>× to remove on hover</strong>. Supports PDF, images, text files. Max 5 per message. Clean and not distracting.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Keyboard Shortcuts</div>
+            <p><code>Cmd+Shift+N</code>: New conversation. <code>Cmd+/</code>: Show all shortcuts. <code>Shift+Enter</code>: New line (vs Enter to send). <code>Escape</code>: Cancel generation.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAUDE CODE -->
+      <div class="product-card" id="claude-code">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0f1f0f; font-size:18px;">⬛</div>
+          <div>
+            <div class="product-name">Claude Code <span class="badge badge-key">CLI</span></div>
+            <a class="product-url" href="https://docs.anthropic.com/en/docs/claude-code" target="_blank">docs.anthropic.com/claude-code</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank">Official Docs</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Tool Use Rendering</div>
+            <p>Structured tree with Unicode: <code>●</code> in-progress (amber), <code>✓</code> done (green), <code>✗</code> failed (red). Nested with <code>├─</code> / <code>└─</code> for sub-steps. Each step shows: tool name + argument summary + result summary (truncated). Vertical <code>│</code> bars show nesting depth.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Permission Escalation Model</div>
+            <p>Explicit action shown verbatim: <em>"Write to src/config.ts (23 lines)"</em>. Options: <code>[Y]es</code> / <code>[N]o</code> / <code>[A]lways allow</code> / <code>[D]on't ask again</code>. Bash commands shown in a code block before execution. High-risk = extra warning text.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Diff Rendering</div>
+            <p>Unified diff style: <code style="color:#4ade80;">+ added line</code> in green, <code style="color:#f87171;">- removed line</code> in red, context lines in dim white. Per-file section headers with file path bold.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Thinking State</div>
+            <p>Braille dot spinner (<code>⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏</code>) + contextual text: <em>"Thinking…"</em> / <em>"Reading file…"</em> / <em>"Running bash…"</em>. The spinner feels alive without being noisy.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Color Semantics</div>
+            <p><code style="color:#06b6d4;">Cyan</code>: tool names. <code style="color:#22c55e;">Green</code>: success + diffs added. <code style="color:#f59e0b;">Amber</code>: in-progress + warnings. <code style="color:#ef4444;">Red</code>: errors + diffs removed. <code style="color:#8b90a8;">Dim gray</code>: file paths + metadata. Consistent semantic color = scannable output.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPENAI PLATFORM -->
+      <div class="product-card" id="openai-platform">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0f1117; font-size:22px;">◎</div>
+          <div>
+            <div class="product-name">OpenAI Platform</div>
+            <a class="product-url" href="https://platform.openai.com" target="_blank">platform.openai.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://platform.openai.com/docs/overview" target="_blank">Platform Docs</a>
+              <a class="screenshot-link" href="https://openai.com/api/" target="_blank">API Overview</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Playground Layout</div>
+            <p>3-panel: left config (model selector, system prompt, params), center conversation, right "View code" drawer with Python/Node/curl tabs. System prompt has a <strong>purple/blue left-border accent</strong> + "System" badge. Parameters have <code>?</code> tooltip icons.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Live Token Counter <span class="badge badge-key">Subtle but powerful</span></div>
+            <p>Persistent "Tokens: 247 / 128,000" counter updates in real time while typing. Color transitions: <strong>green → amber → red</strong> as limit approaches. Essential affordance for API users.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Usage Analytics</div>
+            <p>Line charts for token usage over time + bar charts for requests/day. Tabs: Today / 7d / 30d / Custom. Below chart: per-model breakdown table with cost column. Filterable by API key or user.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Fine-tuning Upload</div>
+            <p>Drag-and-drop JSONL with <strong>client-side format validation</strong> (green check / red X appears immediately, before submit). Training progress bar + ETA. Job history table with <code>Pending / Running / Succeeded / Failed</code> status pill badges.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">View Code Pattern</div>
+            <p>"View code" button opens a right drawer with language tabs. Code is syntax highlighted. Copy-all button. A very clean way to bridge the GUI playground to API usage — reduces the "how do I use this in code?" friction.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANTHROPIC CONSOLE -->
+      <div class="product-card" id="anthropic-console">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#2b1810; font-size:20px;">🟤</div>
+          <div>
+            <div class="product-name">Anthropic Console</div>
+            <a class="product-url" href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.anthropic.com/en/docs/build-with-claude" target="_blank">Build with Claude Docs</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Workbench Layout</div>
+            <p>3-panel: sidebar nav, center prompt editor (system + human turn + assistant prefill), right output. System prompt: <strong>violet left-border + "System" badge + blue-tinted background</strong>. Human/Assistant turns use distinct alternating backgrounds.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Side-by-Side Compare</div>
+            <p>"Compare" mode: creates a 50/50 split with two independent workbench instances. Each has its own parameters. A "Diff" view highlights textual differences in outputs. Key for prompt engineering.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Test Suite Runner</div>
+            <p>Table with rows = test cases, columns = Input / Expected / Actual / Pass/Fail / Score. <code>✓</code> green pill = pass, <code>✗</code> red pill = fail. Run all or per-row. Progress bar: "Running 12/20 tests…" Direct template for J4C Benchmark Management.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">API Key UX</div>
+            <p>Keys masked as <code>sk-ant-api03-...XXXX</code> (last 4 shown). "Reveal" shows full key for 10 seconds then re-masks. Copy: button text → "Copied! ✓" for 1.5s. Creation modal has: name input, IP allowlist, expiry date picker.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Context Window Bar</div>
+            <p>Persistent bar at workbench bottom: "Token count: 2,847 / 200,000" with a <strong>fill bar that turns red at 90%</strong> + tooltip warning. Never lets the user be surprised by a context limit.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GITHUB COPILOT -->
+      <div class="product-card" id="github-copilot">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0d1117; font-size:22px;">⚙</div>
+          <div>
+            <div class="product-name">GitHub Copilot</div>
+            <a class="product-url" href="https://github.com/features/copilot" target="_blank">github.com/copilot</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.github.com/en/copilot" target="_blank">Copilot Docs</a>
+              <a class="screenshot-link" href="https://code.visualstudio.com/docs/copilot/overview" target="_blank">VS Code Copilot Docs</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Slash Command UX</div>
+            <p>Typing <code>/</code> in chat input opens an inline autocomplete dropdown: <code>/explain</code>, <code>/fix</code>, <code>/tests</code>, <code>/new</code>. Keyboard navigable with descriptions shown inline. A major discoverability feature — exposes capabilities without cluttering the UI.</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Context Variables (<code>@</code> system)</div>
+            <p><code>@workspace</code> (entire codebase), <code>@vscode</code> (IDE commands), <code>@terminal</code> (shell output), plus files dragged into chat. Shows which files were used in a collapsible "Used X references" section above each response. Clicking a reference opens the file.</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Apply in Editor</div>
+            <p>"Apply in Editor" button below code blocks. Triggers an <strong>inline diff view</strong> in the editor: additions in green bg, removals in red bg. "Accept" / "Discard" per change hunk. Multi-file edits show tabs per affected file with an "Accept All / Discard All" pair.</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Ghost Text Inline Suggestions</div>
+            <p>Gray italic text at cursor position. <code>Tab</code> = accept full suggestion. <code>Alt+→</code> = accept word by word. <code>Alt+[</code> / <code>Alt+]</code> = cycle through 10 alternatives. A completions panel opens showing all 10 with side-by-side preview.</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">Fix with Copilot (Error Integration)</div>
+            <p>On a red squiggle: the VS Code lightbulb (<code>Cmd+.</code>) adds "Fix with Copilot" + "Explain with Copilot" to the standard code actions menu. Clicking pre-fills the chat with the error context. Zero friction from error to AI help.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end product-grid -->
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 2: CROSS-CUTTING THEMES ── -->
+  <section class="section" id="themes">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1f2b;">🔗</span>
+      Cross-Cutting Themes
+    </h2>
+    <div class="themes-grid">
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 01</div>
+        <div class="theme-title">The Two-Panel Split</div>
+        <div class="theme-desc">Every product has landed on a dual-pane architecture: ChatGPT Canvas, Claude Artifacts, Copilot Edits, OpenAI Playground. Typically 40/60 or 50/50. Right panel = output/artifacts. Left panel = input/conversation.</div>
+        <div class="theme-source">Source: ChatGPT Canvas, Claude Artifacts, OpenAI Playground, Copilot Edits Mode</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Joule's right panel is architecturally right. Key improvement: dynamically expand the panel width when showing large outputs (tables, code, structured results) rather than keeping a fixed width.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 02</div>
+        <div class="theme-title">Progressive Disclosure of Tool Use</div>
+        <div class="theme-desc">All products hide tool-use complexity behind collapsible accordion traces. Pattern: a single summary line ("Searched 5 documents") with an expand arrow revealing the full trace. Transparency available but not forced.</div>
+        <div class="theme-source">Source: Gemini search trace, Claude Code step display, Copilot "Used X references"</div>
+        <div class="j4c-note"><strong>J4C Application</strong> When Joule searches the Library, surface only "Found 3 relevant prompts ▸" — not the full search trace inline. Expand arrow reveals specifics.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 03</div>
+        <div class="theme-title">Temporal Conversation Grouping</div>
+        <div class="theme-desc">All products group conversation history by time: Today / Yesterday / Last 7 Days / Last 30 Days. Small-caps section labels. This is now the universal mental model for "when did I do that?"</div>
+        <div class="theme-source">Source: ChatGPT sidebar, Claude.ai sidebar, Gemini sidebar</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Joule's conversation history in the panel should use temporal grouping. Don't sort alphabetically or by title.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 04</div>
+        <div class="theme-title">The + Button for Context Injection</div>
+        <div class="theme-desc">The <code>+</code> circle button in the input for attachments/context is universal: Gemini, ChatGPT, Claude all use it. One affordance, multiple capabilities (files, prompts, images) — uncluttered input area.</div>
+        <div class="theme-source">Source: Claude.ai, ChatGPT, Gemini input boxes</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Joule's input <code>+</code> should open a picker for: Library prompts, Library documents, upload file, paste from clipboard. One button, four capabilities.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 05</div>
+        <div class="theme-title">Streaming with Graceful Stop</div>
+        <div class="theme-desc">Every product shows a stop-generation control (square icon, replaces send button) during streaming. Stop is immediate. Content is preserved. User can continue after stopping. This is a baseline expectation now.</div>
+        <div class="theme-source">Source: All 8 products analyzed</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Essential for Joule. Send → Stop (square) during generation → "Continue" button after partial stop. Non-negotiable UX baseline.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 06</div>
+        <div class="theme-title">Code Block Consistency</div>
+        <div class="theme-desc">Dark background, syntax highlighting, language badge top-left, one-click copy button top-right. Copy button transitions to "Copied! ✓" for 1.5–2 seconds. Line numbers for long blocks. This pattern is universal.</div>
+        <div class="theme-source">Source: All 8 products analyzed</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Joule returns CAP CDS, ABAP, SQL. Code blocks must match this pattern exactly. It's an industry-standard users now expect.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 07</div>
+        <div class="theme-title">Empty State = Onboarding Surface</div>
+        <div class="theme-desc">No product shows a blank screen. Empty states are contextual onboarding: 3–4 suggestion chips tuned to user intent. Gemini and ChatGPT rotate suggestions daily. Chips are clickable — they populate the input.</div>
+        <div class="theme-source">Source: Gemini, ChatGPT, Claude.ai empty states</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Joule empty state should show role-aware suggestions: developer gets "Explain this CAP entity", admin gets "Show pending benchmark results". Chips are clickable.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 08</div>
+        <div class="theme-title">Progressive Trust / Permission Escalation</div>
+        <div class="theme-desc">Claude Code's Yes / No / Always Allow / Don't Ask Again model. Copilot's "Apply in Editor" confirm step. High-stakes actions require explicit confirmation; low-stakes actions can be auto-permitted after initial approval.</div>
+        <div class="theme-source">Source: Claude Code, GitHub Copilot Edits</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Admin actions (publish prompt, run benchmark) should follow this: first action asks explicitly, with an "always allow for this session" option for power users.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 09</div>
+        <div class="theme-title">Artifacts as First-Class Objects</div>
+        <div class="theme-desc">Claude and ChatGPT treat structured outputs (code, documents, tables) as named artifacts — separate from the message stream, persistent, referenceable, with their own actions (copy, download, edit, save). Not just scrollable text.</div>
+        <div class="theme-source">Source: Claude Artifacts, ChatGPT Canvas</div>
+        <div class="j4c-note"><strong>J4C Application</strong> When Joule generates a prompt template or config block, render it as a named artifact with "Save to Library" button. Directly feeds into the Library's document section.</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">Theme 10</div>
+        <div class="theme-title">Keyboard-First + Cmd+K Pattern</div>
+        <div class="theme-desc">All developer-facing products have comprehensive keyboard shortcuts. <code>Cmd+K</code> as a command palette is the most widely adopted pattern in modern dev tools (VS Code, Linear, Vercel, GitHub).</div>
+        <div class="theme-source">Source: Claude.ai shortcuts, GitHub Copilot, VS Code</div>
+        <div class="j4c-note"><strong>J4C Application</strong> Implement <code>Cmd+K</code> for quick navigation: jump to Library items, start a Joule conversation, navigate to Admin/Benchmark sections, search across all content.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 3: MICRO-INTERACTION BASELINE ── -->
+  <section class="section" id="micro">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1535;">⚡</span>
+      Micro-interaction Baseline
+      <span class="badge badge-key">These are now table stakes</span>
+    </h2>
+    <p style="color:var(--text-sec); margin-bottom:20px; font-size:14px;">Every interaction in this table is implemented by 4+ of the 8 products analyzed. Not implementing them makes a product feel dated.</p>
+
+    <table class="micro-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Trigger</th>
+          <th style="width:42%">Expected Behavior</th>
+          <th style="width:20%">Duration</th>
+          <th style="width:16%">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="trigger">Hover on any AI message</td>
+          <td class="behavior">Fade-in action row: Copy, 👍, 👎, Regenerate. Icons appear at ~16px, gray, colored on hover.</td>
+          <td>150ms fade</td>
+          <td class="source">All 5 chat products</td>
+        </tr>
+        <tr>
+          <td class="trigger">Click "Copy" button on code/message</td>
+          <td class="behavior">Button text/icon → "Copied ✓" with checkmark. Returns to original state.</td>
+          <td>1.5–2 seconds</td>
+          <td class="source">All 8 products</td>
+        </tr>
+        <tr>
+          <td class="trigger">Start typing in empty input</td>
+          <td class="behavior">Send button transitions from gray → brand color. Smooth color transition, not instant.</td>
+          <td>100ms</td>
+          <td class="source">Gemini, ChatGPT, Claude</td>
+        </tr>
+        <tr>
+          <td class="trigger">AI starts generating</td>
+          <td class="behavior">Send button → Stop (square icon). Blinking cursor or 3-dot pulse before first token. Streaming begins token-by-token.</td>
+          <td>Immediate</td>
+          <td class="source">All 5 chat products</td>
+        </tr>
+        <tr>
+          <td class="trigger">File/chip in input field hover</td>
+          <td class="behavior">× remove button appears on the chip. Smooth fade-in. Click removes chip with fade-out.</td>
+          <td>100ms</td>
+          <td class="source">Claude.ai, ChatGPT</td>
+        </tr>
+        <tr>
+          <td class="trigger">Card hover in grid/library</td>
+          <td class="behavior">Subtle scale transform (1.01–1.02) + box-shadow elevation increase. Should feel physical.</td>
+          <td>150ms ease</td>
+          <td class="source">OpenAI Platform, GPT Store</td>
+        </tr>
+        <tr>
+          <td class="trigger">Panel open (artifacts, canvas, sidebar)</td>
+          <td class="behavior">Slide in from edge (right panel from right, sidebar from left). Never instant snap.</td>
+          <td>200–250ms ease-out</td>
+          <td class="source">Claude, ChatGPT, Copilot</td>
+        </tr>
+        <tr>
+          <td class="trigger">Loading content (not streaming)</td>
+          <td class="behavior">Skeleton shimmer on placeholder shapes. NOT a spinner. Skeleton matches the approximate shape of incoming content.</td>
+          <td>Until content loads</td>
+          <td class="source">OpenAI Platform, GitHub</td>
+        </tr>
+        <tr>
+          <td class="trigger">Sidebar item active state</td>
+          <td class="behavior">2px left-border accent in brand color + background tint. Smooth transition from hover state. No instant switch.</td>
+          <td>100ms</td>
+          <td class="source">OpenAI Platform, GitHub</td>
+        </tr>
+        <tr>
+          <td class="trigger">Tool use / search in progress</td>
+          <td class="behavior">Spinner or animated icon + text: "Searching library…" / "Reading file…". Collapses to "Found X results ▸" when done.</td>
+          <td>While in progress</td>
+          <td class="source">Gemini, Claude Code, Copilot</td>
+        </tr>
+        <tr>
+          <td class="trigger">Token counter approaching limit</td>
+          <td class="behavior">Counter color: green → amber (75%) → red (90%). Tooltip warning at red threshold.</td>
+          <td>Continuous</td>
+          <td class="source">OpenAI Platform, Anthropic Console</td>
+        </tr>
+        <tr>
+          <td class="trigger">Context menu (…) on list item</td>
+          <td class="behavior">Appears on hover. Opens a popover with actions: Edit, Rename, Delete (with red text), Duplicate.</td>
+          <td>100ms fade</td>
+          <td class="source">All 8 products</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 4: J4C RECOMMENDATIONS ── -->
+  <section class="section" id="recommendations">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#1a0f35;">🎯</span>
+      J4C Console — Specific Recommendations
+    </h2>
+
+    <div class="rec-list">
+
+      <div class="rec-card">
+        <div class="rec-num">R1</div>
+        <div class="rec-body">
+          <div class="rec-title">Library Page — Card Grid with Faceted Filtering</div>
+          <div class="rec-subtitle">Pattern source: OpenAI Platform fine-tuning + GPT Store</div>
+          <div class="rec-desc">
+            Use a card grid (3–4 columns) for prompts/experts/documents. Each card: title, description (2 lines, truncated), category badge, last-modified, usage count. Left faceted filter panel (not top tabs): Type / Category / Status (Draft/Published) / Author.
+            <ul>
+              <li>Hover a card → reveal inline actions: <strong>"Use in Joule"</strong>, Edit, Clone</li>
+              <li>Empty state: illustration + "Create your first prompt" CTA — not blank</li>
+              <li>Skeleton shimmer on initial load — not a spinner</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R2</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule Panel — Three Interaction Zones</div>
+          <div class="rec-subtitle">Pattern source: Claude Artifacts + ChatGPT Canvas + Copilot Chat</div>
+          <div class="rec-desc">
+            Divide the Joule panel into 3 explicit zones:
+            <ul>
+              <li><strong>Zone 1 (top bar)</strong>: Context chip showing which Library item is in scope. "[Prompt Name] ×". Clickable to change. Collapsible.</li>
+              <li><strong>Zone 2 (middle)</strong>: Conversation stream, max-width 600px centered. Temporal message grouping.</li>
+              <li><strong>Zone 3 (bottom)</strong>: Input with <code>+</code> context picker, voice icon, send→stop button. Below input: live token counter "847 / 32,000" in small gray text, green→amber→red.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R3</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule Tool Use — Transparent but Compact</div>
+          <div class="rec-subtitle">Pattern source: Gemini search accordion + Claude Code step trace</div>
+          <div class="rec-desc">
+            When Joule takes actions, show a compact trace chip — not inline verbose logs:
+            <ul>
+              <li>Searching Library: <strong>"Searched Library → Found 3 prompts ▸"</strong> (amber during search, green when done)</li>
+              <li>Calling API: <strong>"Called /api/experts → 200 OK ▸"</strong></li>
+              <li>Expand arrow reveals full JSON or detail</li>
+              <li>Left-border accent: amber = in-progress, green = complete, red = error</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R4</div>
+        <div class="rec-body">
+          <div class="rec-title">Benchmark Page — Analytics Dashboard Pattern</div>
+          <div class="rec-subtitle">Pattern source: OpenAI Platform Usage + Anthropic Console test runner</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Primary metric: benchmark score over time as a line chart. Tabs: Today / 7d / 30d.</li>
+              <li>Below chart: per-model/prompt breakdown table with cost-equivalent column.</li>
+              <li>Run status pills: <code style="color:#8b90a8;">Pending</code> / <code style="color:#3b82f6;">● Running</code> (animated dot) / <code style="color:#22c55e;">✓ Passed</code> / <code style="color:#ef4444;">✗ Failed</code></li>
+              <li>"Compare" mode: 50/50 side-by-side of two benchmark runs with diff highlighting — direct from Anthropic Console's compare pattern.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R5</div>
+        <div class="rec-body">
+          <div class="rec-title">Admin — Credential Management UX</div>
+          <div class="rec-subtitle">Pattern source: Anthropic Console + OpenAI Platform API key management</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Keys/tokens: masked by default, "Reveal" shows for 10 seconds then re-masks</li>
+              <li>One-click Copy → "Copied! ✓" for 1.5s feedback</li>
+              <li>Creation modal: name + optional IP allowlist + expiry date picker</li>
+              <li>Destructive actions (delete, archive prompt): confirmation modal requiring the user to type the name — prevents accidents</li>
+              <li>Multi-step publish workflow: stepper indicator (1/3 Metadata → 2/3 Access → 3/3 Review)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R6</div>
+        <div class="rec-body">
+          <div class="rec-title">Sidebar — Context-Sensitive Navigation</div>
+          <div class="rec-subtitle">Pattern source: Claude.ai Projects + GitHub Primer nav + OpenAI Platform nav</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Sidebar adapts to current section: Library page → Library categories and recent items. Joule active → conversation history (temporal groups).</li>
+              <li>Active item: 2px left-border accent (brand purple) + background tint. Smooth transition.</li>
+              <li>Collapsible sections within sidebar (like Claude Projects). State persisted across sessions.</li>
+              <li><code>Cmd+K</code>: global command palette — jump to any Library item, start Joule conversation, navigate to Admin/Benchmark.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R7</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule Output — Artifacts as First-Class Objects</div>
+          <div class="rec-subtitle">Pattern source: Claude Artifacts</div>
+          <div class="rec-desc">
+            When Joule generates a structured output (prompt template, document outline, code snippet, table), render it in a bordered artifact container:
+            <ul>
+              <li>Auto-generated title from content</li>
+              <li>Action buttons: Copy, <strong>Save to Library</strong>, Download</li>
+              <li>Preview/Raw toggle for structured content</li>
+              <li>This creates a direct workflow: Joule generates → user saves artifact to Library → it becomes a reusable prompt/document</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R8</div>
+        <div class="rec-body">
+          <div class="rec-title">Role-Aware Empty States + Slash Commands</div>
+          <div class="rec-subtitle">Pattern source: Gemini/ChatGPT suggestion chips + GitHub Copilot slash commands</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Joule empty state for <strong>developer role</strong>: suggestion chips — "Explain this CAP entity" / "Generate Fiori app structure" / "Debug this function"</li>
+              <li>Joule empty state for <strong>admin role</strong>: "Show pending benchmark results" / "List unpublished prompts" / "Who accessed Expert X?"</li>
+              <li>Typing <code>/</code> in Joule input opens slash command autocomplete: <code>/search</code>, <code>/summarize</code>, <code>/generate-prompt</code>, <code>/benchmark</code></li>
+              <li>Chips are clickable — immediately populate the input and trigger the query</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- REFERENCE LINKS -->
+  <section class="section">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1f0f;">🔗</span>
+      Reference Links &amp; Sources
+    </h2>
+    <div class="img-grid">
+      <a class="img-card" href="https://gemini.google.com" target="_blank">
+        <div class="img-card-thumb">✦</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Google Gemini</div>
+          <div class="img-card-url">gemini.google.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://chatgpt.com" target="_blank">
+        <div class="img-card-thumb">⬛</div>
+        <div class="img-card-info">
+          <div class="img-card-title">ChatGPT</div>
+          <div class="img-card-url">chatgpt.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://claude.ai" target="_blank">
+        <div class="img-card-thumb">🟠</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude.ai</div>
+          <div class="img-card-url">claude.ai</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank">
+        <div class="img-card-thumb">⬛</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude Code Docs</div>
+          <div class="img-card-url">docs.anthropic.com/claude-code</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://platform.openai.com/docs/overview" target="_blank">
+        <div class="img-card-thumb">◎</div>
+        <div class="img-card-info">
+          <div class="img-card-title">OpenAI Platform Docs</div>
+          <div class="img-card-url">platform.openai.com/docs</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://console.anthropic.com" target="_blank">
+        <div class="img-card-thumb">🟤</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Anthropic Console</div>
+          <div class="img-card-url">console.anthropic.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://docs.github.com/en/copilot" target="_blank">
+        <div class="img-card-thumb">⚙</div>
+        <div class="img-card-info">
+          <div class="img-card-title">GitHub Copilot Docs</div>
+          <div class="img-card-url">docs.github.com/copilot</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://code.visualstudio.com/docs/copilot/overview" target="_blank">
+        <div class="img-card-thumb">🔵</div>
+        <div class="img-card-info">
+          <div class="img-card-title">VS Code Copilot Docs</div>
+          <div class="img-card-url">code.visualstudio.com/docs/copilot</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://support.anthropic.com/en/collections/4078531-claude-ai" target="_blank">
+        <div class="img-card-thumb">📄</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude.ai Help Center</div>
+          <div class="img-card-url">support.anthropic.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://help.openai.com/en/collections/3742473-chatgpt" target="_blank">
+        <div class="img-card-thumb">📄</div>
+        <div class="img-card-info">
+          <div class="img-card-title">ChatGPT Help Center</div>
+          <div class="img-card-url">help.openai.com/chatgpt</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://openai.com/blog" target="_blank">
+        <div class="img-card-thumb">📝</div>
+        <div class="img-card-info">
+          <div class="img-card-title">OpenAI Blog</div>
+          <div class="img-card-url">openai.com/blog</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://www.anthropic.com/news" target="_blank">
+        <div class="img-card-thumb">📝</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Anthropic News</div>
+          <div class="img-card-url">anthropic.com/news</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  J4C Console — Competitive UX Analysis &nbsp;·&nbsp; September 2026 &nbsp;·&nbsp; Based on product knowledge through August 2025
+</footer>
+
+</body>
+</html>

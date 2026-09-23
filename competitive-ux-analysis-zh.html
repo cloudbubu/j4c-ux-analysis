@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J4C Console — 竞品 UX 分析报告</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222634;
+    --border: #2e3245;
+    --text: #e8eaf0;
+    --text-sec: #8b90a8;
+    --text-dim: #555b78;
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --accent-bg: #1e1535;
+    --green: #22c55e;
+    --green-bg: #0f2b1a;
+    --amber: #f59e0b;
+    --amber-bg: #271d0a;
+    --red: #ef4444;
+    --red-bg: #2b0f0f;
+    --blue: #3b82f6;
+    --blue-bg: #0f1e35;
+    --cyan: #06b6d4;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  /* HEADER */
+  .site-header {
+    background: linear-gradient(135deg, #1a0533 0%, #0f1117 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .site-header h1 {
+    font-size: 26px; font-weight: 700; letter-spacing: 0;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .site-header .meta { font-size: 13px; color: var(--text-sec); margin-top: 6px; }
+  .header-tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+  .tag-purple { background: var(--accent-bg); color: var(--accent-light); border: 1px solid #4c1d95; }
+  .tag-blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid #1e3a5f; }
+  .tag-green { background: var(--green-bg); color: #86efac; border: 1px solid #14532d; }
+
+  /* NAV */
+  .toc {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 40px; display: flex; gap: 6px; flex-wrap: wrap; overflow-x: auto;
+  }
+  .toc a {
+    font-size: 12px; font-weight: 500; color: var(--text-sec); text-decoration: none;
+    padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .toc a:hover { background: var(--surface2); color: var(--text); }
+
+  /* LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 80px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 64px; }
+  .section-title {
+    font-size: 21px; font-weight: 700;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* PRODUCT CARDS */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .product-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .product-card-header {
+    padding: 20px 20px 16px; display: flex; align-items: flex-start; gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-logo {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .product-name { font-size: 16px; font-weight: 700; }
+  .product-url { font-size: 12px; color: var(--accent-light); text-decoration: none; }
+  .product-url:hover { text-decoration: underline; }
+  .product-card-body { padding: 20px; }
+
+  /* UX DETAILS */
+  .ux-detail {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 14px 16px; margin-bottom: 12px; border-left: 3px solid transparent;
+  }
+  .ux-detail.purple { border-left-color: var(--accent); }
+  .ux-detail.blue { border-left-color: var(--blue); }
+  .ux-detail.green { border-left-color: var(--green); }
+  .ux-detail.amber { border-left-color: var(--amber); }
+  .ux-detail.cyan { border-left-color: var(--cyan); }
+  .ux-detail-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-bottom: 6px; color: var(--text-sec);
+  }
+  .ux-detail p { font-size: 13.5px; color: var(--text); }
+  .ux-detail code {
+    background: #111420; color: #93c5fd; padding: 1px 5px;
+    border-radius: 3px; font-size: 12px; font-family: "SF Mono", "Fira Code", monospace;
+  }
+
+  /* SCREENSHOT LINKS */
+  .screenshot-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent-light); text-decoration: none;
+    background: var(--accent-bg); padding: 4px 10px; border-radius: 4px;
+    margin-top: 8px; border: 1px solid #4c1d95;
+    transition: all 0.15s;
+  }
+  .screenshot-link:hover { background: #2d1b69; }
+  .screenshot-link::before { content: "↗"; font-size: 10px; }
+
+  /* THEMES GRID */
+  .themes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .theme-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .theme-number {
+    font-size: 11px; font-weight: 700; color: var(--accent-light);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .theme-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .theme-desc { font-size: 13px; color: var(--text-sec); line-height: 1.7; }
+  .theme-source { font-size: 11px; color: var(--text-dim); margin-top: 10px; font-style: italic; }
+  .theme-card .j4c-note {
+    margin-top: 12px; padding: 10px 12px;
+    background: var(--accent-bg); border-radius: 6px;
+    font-size: 12.5px; color: var(--accent-light); border-left: 2px solid var(--accent);
+  }
+  .theme-card .j4c-note strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+
+  /* RECOMMENDATIONS */
+  .rec-list { display: grid; gap: 16px; }
+  .rec-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    display: grid; grid-template-columns: 60px 1fr;
+  }
+  .rec-num {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800; color: var(--accent);
+    background: var(--accent-bg); border-right: 1px solid var(--border);
+    letter-spacing: -1px;
+  }
+  .rec-body { padding: 18px 20px; }
+  .rec-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .rec-subtitle { font-size: 12px; color: var(--accent-light); margin-bottom: 10px; font-style: italic; }
+  .rec-desc { font-size: 13.5px; color: var(--text-sec); line-height: 1.75; }
+  .rec-desc ul { padding-left: 18px; margin-top: 6px; }
+  .rec-desc li { margin-bottom: 5px; }
+
+  /* MICRO-INTERACTION TABLE */
+  .micro-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13.5px; background: var(--surface);
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .micro-table th {
+    background: var(--surface2); padding: 12px 16px;
+    text-align: left; font-size: 12px;
+    letter-spacing: 0.3px; color: var(--text-sec); border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .micro-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .micro-table tr:last-child td { border-bottom: none; }
+  .micro-table tr:hover td { background: var(--surface2); }
+  .micro-table .trigger { color: var(--cyan); font-size: 13px; }
+  .micro-table .behavior { color: var(--text); }
+  .micro-table .source { color: var(--text-dim); font-size: 12px; font-style: italic; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px; margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-new { background: var(--green-bg); color: var(--green); border: 1px solid #166534; }
+  .badge-key { background: var(--amber-bg); color: var(--amber); border: 1px solid #78350f; }
+
+  /* SCROLL ANCHOR OFFSET */
+  [id] { scroll-margin-top: 120px; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* CALLOUT */
+  .callout {
+    background: var(--accent-bg); border: 1px solid #4c1d95;
+    border-radius: var(--radius); padding: 20px 24px; margin-bottom: 32px;
+  }
+  .callout-title { font-size: 13px; font-weight: 700; color: var(--accent-light); margin-bottom: 6px; }
+  .callout p { font-size: 13.5px; color: var(--text-sec); }
+
+  /* REFERENCE GALLERY */
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+  .img-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; text-decoration: none; transition: all 0.15s;
+  }
+  .img-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .img-card-thumb {
+    aspect-ratio: 16/9; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; border-bottom: 1px solid var(--border);
+  }
+  .img-card-info { padding: 12px 14px; }
+  .img-card-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .img-card-url { font-size: 11px; color: var(--accent-light); word-break: break-all; }
+
+  footer { text-align: center; padding: 40px; color: var(--text-dim); font-size: 13px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <h1>J4C Console — 竞品 UX 分析报告</h1>
+  <p class="meta">AI 对话界面 · 开发者控制台 · 生产力工具 · 2026 年 9 月</p>
+  <div class="header-tags">
+    <span class="tag tag-purple">交互模式</span>
+    <span class="tag tag-purple">微交互细节</span>
+    <span class="tag tag-blue">AI 界面</span>
+    <span class="tag tag-blue">开发者控制台</span>
+    <span class="tag tag-green">J4C 落地建议</span>
+  </div>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <a href="#products">产品深度分析（8 款）</a>
+  <a href="#gemini">Gemini</a>
+  <a href="#chatgpt">ChatGPT</a>
+  <a href="#claude">Claude.ai</a>
+  <a href="#claude-code">Claude Code</a>
+  <a href="#openai-platform">OpenAI Platform</a>
+  <a href="#anthropic-console">Anthropic Console</a>
+  <a href="#github-copilot">GitHub Copilot</a>
+  <a href="#themes">跨产品共性规律</a>
+  <a href="#micro">微交互基线清单</a>
+  <a href="#recommendations">J4C 落地建议</a>
+</nav>
+
+<main class="main">
+
+  <!-- INTRO CALLOUT -->
+  <div class="callout" style="margin-top:8px;">
+    <div class="callout-title">📋 分析范围与方法</div>
+    <p>本报告覆盖 8 款头部 AI / 开发者产品，分析维度包括：交互模式、空状态设计、流式输出体验、工具调用展示、导航结构与微交互细节。所有结论均对标 J4C Console 当前架构——Library 页（提示词 / 专家 / 文档）、右侧 Joule AI 面板、管理 / 基准测试模块。每款产品均附官方文档或博客链接。</p>
+  </div>
+
+  <!-- ── SECTION 1: PRODUCT DEEP DIVES ── -->
+  <section class="section" id="products">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#1e1535;">🔍</span>
+      产品深度分析
+    </h2>
+
+    <div class="product-grid">
+
+      <!-- GEMINI -->
+      <div class="product-card" id="gemini">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#1a3040;">✦</div>
+          <div>
+            <div class="product-name">Google Gemini</div>
+            <a class="product-url" href="https://gemini.google.com" target="_blank">gemini.google.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://blog.google/products/gemini/gemini-workspace-features/" target="_blank">官方博客截图</a>
+              <a class="screenshot-link" href="https://support.google.com/gemini" target="_blank">帮助中心 UI 文档</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">侧边栏布局</div>
+            <p>宽 256px，可折叠为 64px 图标轨道。分区：新建对话 → 最近对话（按时间分组）→ Gems（自定义 AI 智能体）。无分区标题，仅靠视觉层级区分结构。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">流式输出动画</div>
+            <p>逐词流出，每个 token 有<strong>微弱淡入效果</strong>，呈现「文字浮现」感而非打字感。流式位置有下划线光标闪烁。停止按钮：红色方块替换发送按钮。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">工具调用展示</div>
+            <p>搜索时：旋转 Google「G」图标 → 折叠为「已搜索 X 条结果」芯片，附带来源网站 favicon。展开手风琴后显示标题 + URL 卡片。<code>琥珀左边框</code> = 进行中，<code>绿色对勾</code> = 完成。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">空状态 <span class="badge badge-key">亮点</span></div>
+            <p>动态四角星（Gemini Logo）——缓慢旋转 + 渐变光晕——居中展示。下方：「你好，[姓名]」+ 4 个情境建议芯片（2×2 网格），每日轮换。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">模型选择器</div>
+            <p>以药丸标签形式内嵌于输入框（如「Gemini 2.0 Flash」）。点击展开下拉卡片，当前模型显示对勾。视觉低调，按需出现。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHATGPT -->
+      <div class="product-card" id="chatgpt">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#1a1a1a; font-size:24px;">⬛</div>
+          <div>
+            <div class="product-name">ChatGPT</div>
+            <a class="product-url" href="https://chatgpt.com" target="_blank">chatgpt.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://openai.com/blog/chatgpt" target="_blank">OpenAI 官方博客</a>
+              <a class="screenshot-link" href="https://help.openai.com/en/collections/3742473-chatgpt" target="_blank">帮助中心</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Canvas 画布模式 <span class="badge badge-new">核心功能</span></div>
+            <p>从右侧滑入（约 300ms ease-out）。对话区压缩至 40%，画布占 60%。顶部工具栏：编辑 / 预览切换 + 「润色全文」按钮 + 行内标题编辑。悬停段落 → 浮出「让 ChatGPT 修改此段」迷你输入框。接受修改时文字<strong>黄色高亮 → 淡出恢复</strong>。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">侧边栏对话分组</div>
+            <p>按时间分组：<em>今天 / 昨天 / 过去 7 天 / 过去 30 天 / 月份名称</em>。组标题为小号灰色大写字。悬停显示铅笔（重命名）+ 垃圾桶图标。置顶对话显示在时间分组之上。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">@ 提及系统 <span class="badge badge-new">新功能</span></div>
+            <p>输入框中键入 <code>@</code> 即弹出内联自动补全，列出已使用的 GPT，可按名称搜索。无需离开输入框即可注入上下文。与 GitHub Copilot 的 <code>@workspace</code>、<code>@file</code> 模式相同。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">语音模式形态变换</div>
+            <p>整个对话 UI 变形——文字输入框消失，替换为大型流体模拟光球，随声音振幅脉动。中下方 X 按钮可退出语音模式返回文字界面。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">记忆透明度</div>
+            <p>当 AI 调用了记忆时，回复下方出现小型<strong>「已使用记忆」</strong>芯片，带展开箭头，显示具体引用了哪些记忆条目。建立用户信任感。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAUDE.AI -->
+      <div class="product-card" id="claude">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#2b1810; font-size:20px;">🟠</div>
+          <div>
+            <div class="product-name">Claude.ai</div>
+            <a class="product-url" href="https://claude.ai" target="_blank">claude.ai</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://www.anthropic.com/news/claude-ai-updates" target="_blank">Anthropic 新闻</a>
+              <a class="screenshot-link" href="https://support.anthropic.com/en/collections/4078531-claude-ai" target="_blank">官方支持文档</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Artifact 产物面板 <span class="badge badge-key">核心功能</span></div>
+            <p>自动触发条件：代码超约 20 行、SVG、React、HTML、Markdown 文档。从右侧滑入（50/50 分割，250ms）。面板头部：产物标题 + 语言标签 + 复制 / 下载 / 全屏按钮。预览 / 代码切换。多个产物用 <code>←/→</code> 导航，显示「2/5」计数器。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">Projects 项目 UX</div>
+            <p>侧边栏文件夹图标。展开后显示子项（对话 + 上传文件），缩进层级 + 更小字号。每个项目有「项目知识」区展示上传的 PDF / 文档列表。支持拖拽将对话移入不同项目。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">消息分支</div>
+            <p>编辑历史消息会创建分支——行内出现 <code>X/Y</code> 页码指示器（如「2/3」）和前后导航箭头。用户可非破坏性地探索不同回复路径。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">文件附件 UI</div>
+            <p>文件以芯片形式显示于输入框<em>上方</em>——文件图标 + 截断名称 + <strong>悬停出现 × 删除</strong>。支持 PDF、图片、文本文件。每条消息最多 5 个，干净不占空间。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">键盘快捷键</div>
+            <p><code>Cmd+Shift+N</code>：新建对话。<code>Cmd+/</code>：显示所有快捷键。<code>Shift+Enter</code>：换行（Enter 发送）。<code>Escape</code>：取消生成。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAUDE CODE -->
+      <div class="product-card" id="claude-code">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0f1f0f; font-size:18px;">⬛</div>
+          <div>
+            <div class="product-name">Claude Code <span class="badge badge-key">CLI</span></div>
+            <a class="product-url" href="https://docs.anthropic.com/en/docs/claude-code" target="_blank">docs.anthropic.com/claude-code</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank">官方文档</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">工具调用渲染</div>
+            <p>Unicode 树形结构：<code>●</code> 进行中（琥珀），<code>✓</code> 完成（绿色），<code>✗</code> 失败（红色）。用 <code>├─</code> / <code>└─</code> 嵌套子步骤。每步显示：工具名 + 参数摘要 + 结果摘要（截断）。竖线 <code>│</code> 表示嵌套深度。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">权限逐步提升模型</div>
+            <p>操作动作逐字展示：<em>「写入 src/config.ts（23 行）」</em>。选项：<code>[Y] 是</code> / <code>[N] 否</code> / <code>[A] 始终允许</code> / <code>[D] 不再询问</code>。Bash 命令在执行前以代码块展示。高风险操作附加警告文本。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">Diff 差异渲染</div>
+            <p>标准 Unified Diff 风格：<code style="color:#4ade80;">+ 新增行</code>绿色，<code style="color:#f87171;">- 删除行</code>红色，上下文行暗白色。文件路径作为分节标题加粗显示。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">思考状态</div>
+            <p>盲文点阵 Spinner（<code>⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏</code>）+ 情境文字：<em>「思考中…」/ 「读取文件…」/ 「运行 bash…」</em>。有生命感，不嘈杂。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">颜色语义体系</div>
+            <p><code style="color:#06b6d4;">青色</code>：工具名。<code style="color:#22c55e;">绿色</code>：成功 + 新增 diff。<code style="color:#f59e0b;">琥珀</code>：进行中 + 警告。<code style="color:#ef4444;">红色</code>：错误 + 删除 diff。<code style="color:#8b90a8;">暗灰</code>：路径 + 元信息。一致语义色 = 可扫描输出。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPENAI PLATFORM -->
+      <div class="product-card" id="openai-platform">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0f1117; font-size:22px;">◎</div>
+          <div>
+            <div class="product-name">OpenAI Platform</div>
+            <a class="product-url" href="https://platform.openai.com" target="_blank">platform.openai.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://platform.openai.com/docs/overview" target="_blank">平台文档</a>
+              <a class="screenshot-link" href="https://openai.com/api/" target="_blank">API 概览</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Playground 三栏布局</div>
+            <p>左栏：模型选择 + System Prompt + 参数调节；中栏：对话；右侧「查看代码」抽屉（Python / Node / curl 标签页）。System Prompt 有<strong>紫蓝左边框 +「System」标签</strong>。参数均有 <code>?</code> 提示图标。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">实时 Token 计数器 <span class="badge badge-key">细微但关键</span></div>
+            <p>持续显示「Tokens: 247 / 128,000」，随输入实时更新。颜色过渡：<strong>绿色 → 琥珀 → 红色</strong>（随限制接近）。API 用户必备的感知线索。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">用量分析仪表盘</div>
+            <p>折线图展示 token 用量趋势 + 柱状图展示每日请求数。标签页：今天 / 7d / 30d / 自定义。图表下方：按模型拆解的费用表格。支持按 API Key 或用户过滤。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">微调上传流程</div>
+            <p>拖放 JSONL 文件，<strong>客户端实时格式校验</strong>（绿色对勾 / 红色叉，提交前即显示）。训练进度条 + 预计剩余时间。任务历史表格含状态药丸标签：<code>Pending / Running / Succeeded / Failed</code>。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">「查看代码」模式</div>
+            <p>按钮打开右侧抽屉，含语言标签页，代码语法高亮，一键复制全部。将 GUI Playground 到 API 调用的路径摩擦降至最低。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANTHROPIC CONSOLE -->
+      <div class="product-card" id="anthropic-console">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#2b1810; font-size:20px;">🟤</div>
+          <div>
+            <div class="product-name">Anthropic Console</div>
+            <a class="product-url" href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.anthropic.com/en/docs/build-with-claude" target="_blank">构建文档</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">Workbench 工作台布局</div>
+            <p>三栏：侧边导航、中央提示词编辑器（System + 人类轮次 + 助手预填）、右侧输出区。System Prompt：<strong>紫色左边框 + 「System」标签 + 蓝色背景色</strong>。人 / 助手轮次用交替背景区分。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">并排对比模式</div>
+            <p>「Compare」模式：创建 50/50 分割的两个独立工作台实例，各自参数独立。「Diff」视图高亮两侧输出的文字差异。提示词工程师必备功能。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">测试套件运行器</div>
+            <p>表格：行 = 测试用例，列 = 输入 / 预期 / 实际 / 通过与否 / 分数。<code>✓</code> 绿色药丸 = 通过，<code>✗</code> 红色药丸 = 失败。进度条：「Running 12/20 tests…」。J4C Benchmark 管理模块的直接参考模板。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">API Key 管理 UX</div>
+            <p>默认脱敏显示 <code>sk-ant-api03-...XXXX</code>（最后 4 位可见）。「Reveal」显示完整 key 10 秒后重新脱敏。复制按钮文字 → 「Copied! ✓」停留 1.5 秒。创建弹窗含：名称输入、IP 白名单、过期日期选择器。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">上下文窗口进度条</div>
+            <p>工作台底部持续显示「Token count: 2,847 / 200,000」，带填充进度条，<strong>超过 90% 变红</strong> + tooltip 警告。用户永远不会对上下文限制感到意外。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GITHUB COPILOT -->
+      <div class="product-card" id="github-copilot">
+        <div class="product-card-header">
+          <div class="product-logo" style="background:#0d1117; font-size:22px;">⚙</div>
+          <div>
+            <div class="product-name">GitHub Copilot</div>
+            <a class="product-url" href="https://github.com/features/copilot" target="_blank">github.com/copilot</a>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="screenshot-link" href="https://docs.github.com/en/copilot" target="_blank">Copilot 文档</a>
+              <a class="screenshot-link" href="https://code.visualstudio.com/docs/copilot/overview" target="_blank">VS Code 集成文档</a>
+            </div>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <div class="ux-detail purple">
+            <div class="ux-detail-label">斜杠命令 UX</div>
+            <p>聊天输入框中键入 <code>/</code> 弹出内联自动补全下拉菜单：<code>/explain</code>、<code>/fix</code>、<code>/tests</code>、<code>/new</code>。可键盘导航，行内显示命令描述。极佳的能力可发现性——不污染 UI 同时暴露所有功能。</p>
+          </div>
+          <div class="ux-detail blue">
+            <div class="ux-detail-label">上下文变量（@ 系统）</div>
+            <p><code>@workspace</code>（整个代码库）、<code>@vscode</code>（IDE 命令）、<code>@terminal</code>（终端输出），以及拖入聊天的文件。每条回复上方显示可折叠的「已使用 X 个引用」区块，点击引用直接打开对应文件对应行。</p>
+          </div>
+          <div class="ux-detail green">
+            <div class="ux-detail-label">在编辑器中应用</div>
+            <p>代码块下方的「Apply in Editor」按钮。触发编辑器内<strong>行内 Diff 视图</strong>：新增行绿色背景，删除行红色背景。每处变更可单独「接受 / 放弃」。多文件修改时，顶部显示文件标签页，「全部接受 / 全部放弃」按钮成对出现。</p>
+          </div>
+          <div class="ux-detail amber">
+            <div class="ux-detail-label">Ghost Text 内联建议</div>
+            <p>光标位置显示灰色斜体文字。<code>Tab</code> = 接受完整建议。<code>Alt+→</code> = 逐词接受。<code>Alt+[</code> / <code>Alt+]</code> = 在 10 个候选方案间循环。补全面板弹出显示所有 10 个候选并排预览。</p>
+          </div>
+          <div class="ux-detail cyan">
+            <div class="ux-detail-label">错误快速修复集成</div>
+            <p>红色波浪线处：VS Code 灯泡（<code>Cmd+.</code>）在标准代码操作菜单中新增「用 Copilot 修复」和「用 Copilot 解释」。点击后自动将错误上下文预填到聊天框。从报错到 AI 协助零摩擦。</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end product-grid -->
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 2: CROSS-CUTTING THEMES ── -->
+  <section class="section" id="themes">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1f2b;">🔗</span>
+      跨产品共性规律
+    </h2>
+    <div class="themes-grid">
+
+      <div class="theme-card">
+        <div class="theme-number">规律 01</div>
+        <div class="theme-title">双栏分屏架构</div>
+        <div class="theme-desc">所有产品都收敛到双面板架构：ChatGPT Canvas、Claude Artifacts、Copilot Edits、OpenAI Playground。通常 40/60 或 50/50 分割。右侧 = 输出 / 产物；左侧 = 输入 / 对话。</div>
+        <div class="theme-source">来源：ChatGPT Canvas、Claude Artifacts、OpenAI Playground、Copilot Edits</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 右侧面板架构方向正确。关键提升：当输出内容较大（表格、代码、结构化结果）时，动态扩展面板宽度，而不是固定宽度。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 02</div>
+        <div class="theme-title">工具调用的渐进式披露</div>
+        <div class="theme-desc">所有产品都将工具调用复杂度隐藏在可折叠手风琴后面。模式：一行摘要（「已搜索 5 个文档」）+ 展开箭头显示完整轨迹。透明但不强迫。</div>
+        <div class="theme-source">来源：Gemini 搜索轨迹、Claude Code 步骤展示、Copilot「已使用 X 个引用」</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 搜索 Library 时，只显示「找到 3 个相关提示词 ▸」，不要把完整搜索轨迹展开放在行内。展开箭头才显示详情。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 03</div>
+        <div class="theme-title">对话按时间分组</div>
+        <div class="theme-desc">所有产品都对历史对话做时间分组：今天 / 昨天 / 最近 7 天 / 最近 30 天。小字号灰色分组标题。这已成为「我上次在哪？」的通用心智模型。</div>
+        <div class="theme-source">来源：ChatGPT 侧边栏、Claude.ai 侧边栏、Gemini 侧边栏</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 面板中的历史对话列表应按时间分组，不要按字母或标题排序。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 04</div>
+        <div class="theme-title">+ 按钮注入上下文</div>
+        <div class="theme-desc">输入框中的 <code>+</code> 圆形按钮用于附件 / 上下文，已成通用标准：Gemini、ChatGPT、Claude 均采用。一个入口，多种能力（文件、提示词、图片），保持输入区整洁。</div>
+        <div class="theme-source">来源：Claude.ai、ChatGPT、Gemini 输入框</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 输入框的 <code>+</code> 应打开选择器：Library 提示词 / Library 文档 / 上传文件 / 粘贴剪贴板。一个按钮，四种能力。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 05</div>
+        <div class="theme-title">流式输出 + 优雅停止</div>
+        <div class="theme-desc">所有产品在生成期间都显示停止控件（方块图标替换发送按钮）。停止即时生效。内容保留。停止后用户可续写。这已是基线期望。</div>
+        <div class="theme-source">来源：分析的全部 8 款产品</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 必须实现：发送 → 停止（方块）→ 停止后出现「继续」按钮。不可省略的 UX 基线。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 06</div>
+        <div class="theme-title">代码块一致性</div>
+        <div class="theme-desc">深色背景、语法高亮、左上语言标签、右上一键复制按钮。复制按钮过渡为「Copied! ✓」停留 1.5–2 秒。长代码块显示行号。这一模式已成通用规范。</div>
+        <div class="theme-source">来源：分析的全部 8 款产品</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 会返回 CAP CDS、ABAP、SQL 代码。代码块必须完全遵循此模式，用户已形成肌肉记忆。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 07</div>
+        <div class="theme-title">空状态 = 引导界面</div>
+        <div class="theme-desc">没有产品显示空白屏幕。空状态是情境化引导：3–4 个针对用户意图的建议芯片。Gemini 和 ChatGPT 每天轮换建议。芯片可点击——直接填充输入框。</div>
+        <div class="theme-source">来源：Gemini、ChatGPT、Claude.ai 空状态</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 空状态应根据角色显示建议：开发者看「解释这个 CAP 实体」，管理员看「显示待处理的基准测试结果」。芯片可点击。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 08</div>
+        <div class="theme-title">渐进信任 / 权限升级</div>
+        <div class="theme-desc">Claude Code 的「是 / 否 / 始终允许 / 不再询问」模型。Copilot 的「在编辑器中应用」确认步骤。高风险操作需明确确认；低风险操作首次确认后可自动放行。</div>
+        <div class="theme-source">来源：Claude Code、GitHub Copilot Edits</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> 管理员操作（发布提示词、运行基准测试）应遵循此模式：首次明确询问，提供「本次会话始终允许」选项供高频用户使用。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 09</div>
+        <div class="theme-title">产物作为一等公民</div>
+        <div class="theme-desc">Claude 和 ChatGPT 将结构化输出（代码、文档、表格）视为有名称的产物——独立于消息流，持久存在，可被引用，有自己的操作（复制、下载、编辑、保存）。不只是可滚动的文字。</div>
+        <div class="theme-source">来源：Claude Artifacts、ChatGPT Canvas</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> Joule 生成提示词模板或配置块时，渲染为有名称的产物容器并附「保存至 Library」按钮。直接打通 Joule 生成 → Library 存档的工作流。</div>
+      </div>
+
+      <div class="theme-card">
+        <div class="theme-number">规律 10</div>
+        <div class="theme-title">键盘优先 + Cmd+K 命令面板</div>
+        <div class="theme-desc">所有面向开发者的产品都有完善的键盘快捷键。<code>Cmd+K</code> 作为命令面板是现代开发工具中采用最广的模式（VS Code、Linear、Vercel、GitHub）。</div>
+        <div class="theme-source">来源：Claude.ai 快捷键、GitHub Copilot、VS Code</div>
+        <div class="j4c-note"><strong>J4C 应用</strong> 实现 <code>Cmd+K</code>：跳转到任意 Library 条目、发起 Joule 对话、导航至管理员 / 基准测试模块、全局搜索所有内容。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 3: MICRO-INTERACTION BASELINE ── -->
+  <section class="section" id="micro">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1535;">⚡</span>
+      微交互基线清单
+      <span class="badge badge-key">这些已是行业标配</span>
+    </h2>
+    <p style="color:var(--text-sec); margin-bottom:20px; font-size:14px;">下表中的每一条交互，在分析的 8 款产品中均有 4 款以上实现。缺失这些交互，产品会显得过时。</p>
+
+    <table class="micro-table">
+      <thead>
+        <tr>
+          <th style="width:22%">触发条件</th>
+          <th style="width:42%">预期行为</th>
+          <th style="width:18%">时长</th>
+          <th style="width:18%">来源产品</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="trigger">悬停任意 AI 回复消息</td>
+          <td class="behavior">淡入操作行：复制、👍、👎、重新生成。图标约 16px，灰色，悬停变色。</td>
+          <td>150ms 淡入</td>
+          <td class="source">全部 5 款对话产品</td>
+        </tr>
+        <tr>
+          <td class="trigger">点击代码 / 消息「复制」按钮</td>
+          <td class="behavior">按钮文字 / 图标 → 「Copied ✓」带对勾，之后恢复原始状态。</td>
+          <td>1.5–2 秒</td>
+          <td class="source">全部 8 款产品</td>
+        </tr>
+        <tr>
+          <td class="trigger">空输入框开始输入</td>
+          <td class="behavior">发送按钮从灰色过渡到品牌色，平滑颜色过渡，非即时切换。</td>
+          <td>100ms</td>
+          <td class="source">Gemini、ChatGPT、Claude</td>
+        </tr>
+        <tr>
+          <td class="trigger">AI 开始生成</td>
+          <td class="behavior">发送按钮 → 停止（方块图标）。第一个 token 出现前：光标闪烁或三点脉冲。逐 token 流式输出。</td>
+          <td>即时</td>
+          <td class="source">全部 5 款对话产品</td>
+        </tr>
+        <tr>
+          <td class="trigger">悬停输入框中的文件芯片</td>
+          <td class="behavior">芯片上出现 × 删除按钮，平滑淡入。点击芯片淡出消失。</td>
+          <td>100ms</td>
+          <td class="source">Claude.ai、ChatGPT</td>
+        </tr>
+        <tr>
+          <td class="trigger">悬停卡片网格 / Library 条目</td>
+          <td class="behavior">微小缩放变换（1.01–1.02）+ 阴影高度提升，有实体感。</td>
+          <td>150ms ease</td>
+          <td class="source">OpenAI Platform、GPT Store</td>
+        </tr>
+        <tr>
+          <td class="trigger">面板打开（产物面板、画布、侧边栏）</td>
+          <td class="behavior">从边缘滑入（右侧面板从右，侧边栏从左）。永远不要瞬间弹出。</td>
+          <td>200–250ms ease-out</td>
+          <td class="source">Claude、ChatGPT、Copilot</td>
+        </tr>
+        <tr>
+          <td class="trigger">内容加载中（非流式输出）</td>
+          <td class="behavior">骨架屏 Shimmer 动效，占位符形状与内容形态吻合。<strong>不用 Spinner</strong>。</td>
+          <td>内容加载完成前</td>
+          <td class="source">OpenAI Platform、GitHub</td>
+        </tr>
+        <tr>
+          <td class="trigger">侧边栏条目激活状态</td>
+          <td class="behavior">左侧 2px 品牌色边框 + 背景淡色。从悬停状态平滑过渡，非瞬间切换。</td>
+          <td>100ms</td>
+          <td class="source">OpenAI Platform、GitHub</td>
+        </tr>
+        <tr>
+          <td class="trigger">工具调用 / 搜索进行中</td>
+          <td class="behavior">Spinner + 文字：「正在搜索 Library…」/ 「读取文件…」。完成后折叠为「找到 X 条结果 ▸」。</td>
+          <td>进行中持续显示</td>
+          <td class="source">Gemini、Claude Code、Copilot</td>
+        </tr>
+        <tr>
+          <td class="trigger">Token 计数接近上限</td>
+          <td class="behavior">计数器颜色：绿色 → 琥珀（75%）→ 红色（90%）。红色时显示 tooltip 警告。</td>
+          <td>持续更新</td>
+          <td class="source">OpenAI Platform、Anthropic Console</td>
+        </tr>
+        <tr>
+          <td class="trigger">列表条目右键菜单（…）</td>
+          <td class="behavior">悬停时出现。点击打开 Popover：编辑、重命名、删除（红色文字）、复制。</td>
+          <td>100ms 淡入</td>
+          <td class="source">全部 8 款产品</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- ── SECTION 4: J4C RECOMMENDATIONS ── -->
+  <section class="section" id="recommendations">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#1a0f35;">🎯</span>
+      J4C Console — 具体落地建议
+    </h2>
+
+    <div class="rec-list">
+
+      <div class="rec-card">
+        <div class="rec-num">R1</div>
+        <div class="rec-body">
+          <div class="rec-title">Library 页 — 卡片网格 + 多维筛选</div>
+          <div class="rec-subtitle">参考模式：OpenAI Platform 微调上传流程 + GPT Store</div>
+          <div class="rec-desc">
+            提示词 / 专家 / 文档使用 3–4 列卡片网格展示。每张卡片包含：标题、描述（2 行截断）、类别标签、最后修改时间、使用次数。左侧多维筛选面板（非顶部标签页）：类型 / 分类 / 状态（草稿 / 已发布）/ 作者。
+            <ul>
+              <li>悬停卡片 → 行内显示操作按钮：<strong>「在 Joule 中使用」</strong>、编辑、克隆</li>
+              <li>空状态：插图 + 「创建第一个提示词」CTA 按钮，不要留白</li>
+              <li>初始加载使用骨架屏 Shimmer，不用 Spinner</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R2</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule 面板 — 三个交互区</div>
+          <div class="rec-subtitle">参考模式：Claude Artifacts + ChatGPT Canvas + Copilot Chat</div>
+          <div class="rec-desc">
+            将 Joule 面板明确划分为 3 个功能区：
+            <ul>
+              <li><strong>区域 1（顶部栏）</strong>：上下文芯片，显示当前激活的 Library 条目。格式「[提示词名称] ×」。可点击切换。可折叠。</li>
+              <li><strong>区域 2（中间）</strong>：对话流，最大宽度 600px 居中。消息按时间分组。</li>
+              <li><strong>区域 3（底部）</strong>：输入框含 <code>+</code> 上下文选择器、语音图标、发送→停止按钮。输入框下方：实时 token 计数「847 / 32,000」，小字灰色，绿→琥珀→红。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R3</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule 工具调用 — 透明但紧凑</div>
+          <div class="rec-subtitle">参考模式：Gemini 搜索手风琴 + Claude Code 步骤轨迹</div>
+          <div class="rec-desc">
+            Joule 执行操作时，显示紧凑轨迹芯片，而非行内详细日志：
+            <ul>
+              <li>搜索 Library：<strong>「搜索 Library → 找到 3 个提示词 ▸」</strong>（搜索中琥珀色，完成后绿色）</li>
+              <li>调用 API：<strong>「调用 /api/experts → 200 OK ▸」</strong></li>
+              <li>展开箭头显示完整 JSON 或详情</li>
+              <li>左边框：琥珀 = 进行中，绿色 = 完成，红色 = 错误</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R4</div>
+        <div class="rec-body">
+          <div class="rec-title">Benchmark 页 — 分析仪表盘模式</div>
+          <div class="rec-subtitle">参考模式：OpenAI Platform 用量分析 + Anthropic Console 测试运行器</div>
+          <div class="rec-desc">
+            <ul>
+              <li>主要指标：基准分数随时间变化的折线图。标签页：今天 / 7d / 30d。</li>
+              <li>图表下方：按模型 / 提示词拆解的详情表格，含等价成本列。</li>
+              <li>运行状态药丸标签：<code style="color:#8b90a8;">待处理</code> / <code style="color:#3b82f6;">● 运行中</code>（动态圆点）/ <code style="color:#22c55e;">✓ 通过</code> / <code style="color:#ef4444;">✗ 失败</code></li>
+              <li>「对比」模式：两次基准测试结果 50/50 并排，高亮 diff 差异——直接来自 Anthropic Console 的对比模式。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R5</div>
+        <div class="rec-body">
+          <div class="rec-title">管理员 — 凭据管理 UX</div>
+          <div class="rec-subtitle">参考模式：Anthropic Console + OpenAI Platform API Key 管理</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Key / Token：默认脱敏，「显示」可见 10 秒后重新脱敏</li>
+              <li>一键复制 → 「已复制！✓」停留 1.5 秒反馈</li>
+              <li>创建弹窗：名称 + 可选 IP 白名单 + 过期日期选择器</li>
+              <li>破坏性操作（删除、归档提示词）：确认弹窗要求输入名称 — 防误操作</li>
+              <li>多步发布流程：步骤指示器（1/3 基本信息 → 2/3 访问控制 → 3/3 审核发布）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R6</div>
+        <div class="rec-body">
+          <div class="rec-title">侧边栏 — 上下文感知导航</div>
+          <div class="rec-subtitle">参考模式：Claude.ai Projects + GitHub Primer 导航 + OpenAI Platform 侧边栏</div>
+          <div class="rec-desc">
+            <ul>
+              <li>侧边栏随当前页面自适应：Library 页 → 显示 Library 分类和最近条目；Joule 激活 → 显示历史对话（时间分组）。</li>
+              <li>激活条目：左侧 2px 品牌紫边框 + 背景淡色，平滑过渡。</li>
+              <li>侧边栏内可折叠分区（类似 Claude Projects），状态跨会话持久化。</li>
+              <li><code>Cmd+K</code>：全局命令面板——跳转任意 Library 条目、发起 Joule 对话、导航至管理 / 基准测试。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R7</div>
+        <div class="rec-body">
+          <div class="rec-title">Joule 输出 — 产物作为一等公民</div>
+          <div class="rec-subtitle">参考模式：Claude Artifacts</div>
+          <div class="rec-desc">
+            当 Joule 生成结构化输出（提示词模板、文档大纲、代码片段、表格）时，渲染在有边框的产物容器中：
+            <ul>
+              <li>从内容自动生成标题</li>
+              <li>操作按钮：复制、<strong>保存至 Library</strong>、下载</li>
+              <li>结构化内容提供预览 / 原始格式切换</li>
+              <li>由此打通工作流：Joule 生成 → 用户将产物保存至 Library → 成为可复用的提示词 / 文档</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">R8</div>
+        <div class="rec-body">
+          <div class="rec-title">角色感知空状态 + 斜杠命令</div>
+          <div class="rec-subtitle">参考模式：Gemini / ChatGPT 建议芯片 + GitHub Copilot 斜杠命令</div>
+          <div class="rec-desc">
+            <ul>
+              <li>Joule 空状态（<strong>开发者角色</strong>）：建议芯片——「解释这个 CAP 实体」/ 「生成 Fiori 应用结构」/ 「调试这个函数」</li>
+              <li>Joule 空状态（<strong>管理员角色</strong>）：「显示待处理的基准测试结果」/ 「列出未发布的提示词」/ 「谁访问了专家 X？」</li>
+              <li>Joule 输入框中键入 <code>/</code>，弹出斜杠命令自动补全：<code>/search</code>、<code>/summarize</code>、<code>/generate-prompt</code>、<code>/benchmark</code></li>
+              <li>建议芯片可点击——立即填充输入框并触发查询</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- REFERENCE LINKS -->
+  <section class="section">
+    <h2 class="section-title">
+      <span class="section-icon" style="background:#0f1f0f;">🔗</span>
+      参考链接与来源
+    </h2>
+    <div class="img-grid">
+      <a class="img-card" href="https://gemini.google.com" target="_blank">
+        <div class="img-card-thumb">✦</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Google Gemini</div>
+          <div class="img-card-url">gemini.google.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://chatgpt.com" target="_blank">
+        <div class="img-card-thumb">⬛</div>
+        <div class="img-card-info">
+          <div class="img-card-title">ChatGPT</div>
+          <div class="img-card-url">chatgpt.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://claude.ai" target="_blank">
+        <div class="img-card-thumb">🟠</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude.ai</div>
+          <div class="img-card-url">claude.ai</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank">
+        <div class="img-card-thumb">⬛</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude Code 官方文档</div>
+          <div class="img-card-url">docs.anthropic.com/claude-code</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://platform.openai.com/docs/overview" target="_blank">
+        <div class="img-card-thumb">◎</div>
+        <div class="img-card-info">
+          <div class="img-card-title">OpenAI Platform 文档</div>
+          <div class="img-card-url">platform.openai.com/docs</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://console.anthropic.com" target="_blank">
+        <div class="img-card-thumb">🟤</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Anthropic Console</div>
+          <div class="img-card-url">console.anthropic.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://docs.github.com/en/copilot" target="_blank">
+        <div class="img-card-thumb">⚙</div>
+        <div class="img-card-info">
+          <div class="img-card-title">GitHub Copilot 文档</div>
+          <div class="img-card-url">docs.github.com/copilot</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://code.visualstudio.com/docs/copilot/overview" target="_blank">
+        <div class="img-card-thumb">🔵</div>
+        <div class="img-card-info">
+          <div class="img-card-title">VS Code Copilot 文档</div>
+          <div class="img-card-url">code.visualstudio.com/docs/copilot</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://support.anthropic.com/en/collections/4078531-claude-ai" target="_blank">
+        <div class="img-card-thumb">📄</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Claude.ai 帮助中心</div>
+          <div class="img-card-url">support.anthropic.com</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://help.openai.com/en/collections/3742473-chatgpt" target="_blank">
+        <div class="img-card-thumb">📄</div>
+        <div class="img-card-info">
+          <div class="img-card-title">ChatGPT 帮助中心</div>
+          <div class="img-card-url">help.openai.com/chatgpt</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://openai.com/blog" target="_blank">
+        <div class="img-card-thumb">📝</div>
+        <div class="img-card-info">
+          <div class="img-card-title">OpenAI 官方博客</div>
+          <div class="img-card-url">openai.com/blog</div>
+        </div>
+      </a>
+      <a class="img-card" href="https://www.anthropic.com/news" target="_blank">
+        <div class="img-card-thumb">📝</div>
+        <div class="img-card-info">
+          <div class="img-card-title">Anthropic 新闻</div>
+          <div class="img-card-url">anthropic.com/news</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  J4C Console — 竞品 UX 分析报告 &nbsp;·&nbsp; 2026 年 9 月 &nbsp;·&nbsp; 基于截至 2025 年 8 月的产品知识
+</footer>
+
+</body>
+</html>
